@@ -128,7 +128,18 @@ export default function DocumentDetailPage({ id }: { id: string }): React.ReactE
       <DocumentHeader doc={detail} returnUrl={returnUrl} canWrite={canWrite} onEdit={() => setEditing(true)} />
       <div className="split">
         <DocumentPreview doc={detail} />
-        <MetadataPanel doc={detail} />
+        <MetadataPanel
+          doc={detail}
+          canWrite={canWrite}
+          onChanged={(msg) => {
+            _detailCache.delete(id); // buộc load() lấy bản mới
+            void load();
+            if (msg) {
+              setToast(msg);
+              window.setTimeout(() => setToast(null), 4000);
+            }
+          }}
+        />
       </div>
 
       {editing && (

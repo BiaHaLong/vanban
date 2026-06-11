@@ -2,11 +2,13 @@
 
 import * as React from 'react';
 import { DetailDoc } from './documentDetailTypes';
+import SoftCopyPanel from './SoftCopyPanel';
 import AttachmentsPanel from './AttachmentsPanel';
 import RelatedDocuments from './RelatedDocuments';
+import ReplacementPanel from './ReplacementPanel';
 import HistoryPanel from './HistoryPanel';
 
-type Tab = 'info' | 'att' | 'rel' | 'rep' | 'tl';
+type Tab = 'info' | 'soft' | 'att' | 'rel' | 'rep' | 'tl';
 
 function Row({ k, v }: { k: string; v: React.ReactNode }): React.ReactElement {
   return (
@@ -80,39 +82,24 @@ function InfoPane({ doc }: { doc: DetailDoc }): React.ReactElement {
   );
 }
 
-function RepPane({ doc }: { doc: DetailDoc }): React.ReactElement {
-  return (
-    <>
-      <div className="sec-block" style={{ background: 'var(--navy-050)', borderColor: 'var(--navy-100)' }}>
-        <div className="h" style={{ color: 'var(--navy-600)' }}>Văn bản này thay thế</div>
-        {doc.thaythe ? (
-          <div className="relrow" style={{ background: '#fff', margin: 0 }}>
-            <div className="ficon" style={{ background: 'var(--gray-150)', color: 'var(--gray-500)' }}>PDF</div>
-            <div style={{ flex: 1 }}>
-              <div className="num">{doc.thaythe}</div>
-            </div>
-          </div>
-        ) : (
-          <div className="dd-empty">Không thay thế văn bản nào.</div>
-        )}
-      </div>
-      <div className="sec-block">
-        <div className="h">Bị thay thế bởi</div>
-        <div className="dd-empty">Chưa có — đây là phiên bản hiện hành (dữ liệu chuỗi thay thế V3 sẽ bổ sung sau).</div>
-      </div>
-    </>
-  );
-}
-
 // Panel metadata bên phải — port từ DocumentDetail.html .meta + tabs.
-export default function MetadataPanel({ doc }: { doc: DetailDoc }): React.ReactElement {
+export default function MetadataPanel({
+  doc,
+  canWrite,
+  onChanged,
+}: {
+  doc: DetailDoc;
+  canWrite: boolean;
+  onChanged: (msg?: string) => void;
+}): React.ReactElement {
   const [tab, setTab] = React.useState<Tab>('info');
-  const attN = doc.editable && doc.editableSourceUrl ? 1 : 0;
+  const softN = doc.editable && doc.editableSourceUrl ? 1 : 0;
   const relN = doc.relatedList.length;
   const repN = doc.thaythe ? 1 : 0;
   const tabs: [Tab, string, number][] = [
     ['info', 'Thông tin', 0],
-    ['att', 'Đính kèm', attN],
+    ['soft', 'Bản mềm', softN],
+    ['att', 'File đính kèm', 0],
     ['rel', 'Liên quan', relN],
     ['rep', 'Thay thế', repN],
     ['tl', 'Lịch sử', 0],
@@ -129,10 +116,21 @@ export default function MetadataPanel({ doc }: { doc: DetailDoc }): React.ReactE
       </div>
       <div className="mcontent scrollbar">
         {tab === 'info' && <InfoPane doc={doc} />}
-        {tab === 'att' && <AttachmentsPanel doc={doc} />}
-        {tab === 'rel' && <RelatedDocuments doc={doc} />}
-        {tab === 'rep' && <RepPane doc={doc} />}
-        {tab === 'tl' && <HistoryPanel />}
+        {tab === 'soft' && (
+          <SoftCopyPanel
+            docId={doc.id}
+            editableSourceUrl={doc.editableSourceUrl}
+            editableSourceName={doc.editableSourceName}
+            canWrite={canWrite}
+            onChanged={onChanged}
+          />
+        )}
+        {tab === 'att' && <AttachmentsPanel docId={doc.id} soVanBan={doc.num} canWrite={canWrite} onChanged={onChanged} />}
+        {tab === 'rel' && (
+          <RelatedDocuments docId={doc.id} soVanBan={doc.num} relatedList={doc.relatedList} canWrite={canWrite} onChanged={onChanged} />
+        )}
+        {tab === 'rep' && <ReplacementPanel docId={doc.id} soVanBan={doc.num} thaythe={doc.thaythe} canWrite={canWrite} onChanged={onChanged} />}
+        {tab === 'tl' && <HistoryPanel docId={doc.id} />}
       </div>
     </aside>
   );
