@@ -1,0 +1,9 @@
+# Kết quả chạy test — KHÔNG commit (để ngoài repo)
+results/
+*.csv
+*.json
+
+# KHÔNG bao giờ commit cookie/secret
+.env
+*.cookie
+cookie.txt
